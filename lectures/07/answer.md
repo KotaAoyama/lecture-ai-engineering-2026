@@ -74,9 +74,68 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+     - 動作：
+          - 時刻：2026-12-06T15:15:37.376000+00:00
+          - モデル：us.amazon.nova-lite-v1:0
+          - 総トークン数: 56
+          - 実行時間：2650.92ms
+     - 公開範囲：
+          - 指定のアカウントIDで認証されたユーザーが画面のURL・APIを使える
+          - ログインしないとモデルに対してchatができない
+     - 構成：
+          - 画面の配信（CDN）： 
+               - aws_cloudfront_distribution.website
+               - aws_cloudfront_origin_access_control.website
+          - 画面ファイルの保存：
+               - aws_s3_bucket.website
+               - aws_s3_bucket_cors_configuration.website
+               - aws_s3_bucket_policy.website
+               - aws_s3_bucket_public_access_block.website
+               - aws_s3_object.config_js
+               - aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+               - aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+               - aws_s3_object.index_html          
+          - 利用者の認証：
+               - aws_cognito_user.allowed[0]
+               - aws_cognito_user_pool.chatbot
+               - aws_cognito_user_pool_client.chatbot
+          - APIの入り口：
+               - aws_api_gateway_authorizer.cognito
+               - aws_api_gateway_deployment.chatbot
+               - aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+               - aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+               - aws_api_gateway_integration.chat_post
+               - aws_api_gateway_integration.options["chat"]
+               - aws_api_gateway_integration.options["root"]
+               - aws_api_gateway_integration_response.options["chat"]
+               - aws_api_gateway_integration_response.options["root"]
+               - aws_api_gateway_method.chat_post
+               - aws_api_gateway_method.options["chat"]
+               - aws_api_gateway_method.options["root"]
+               - aws_api_gateway_method_response.options["chat"]
+               - aws_api_gateway_method_response.options["root"]
+               - aws_api_gateway_resource.chat
+               - aws_api_gateway_rest_api.chatbot
+               - aws_api_gateway_stage.prod
+          - アプリの処理：
+               - data.aws_iam_policy_document.lambda_assume_role
+               - aws_lambda_function.chat
+               - aws_lambda_permission.api_gateway
+          - 回答の生成：
+               - data.aws_iam_policy_document.chat_lambda_bedrock
+          - ログ：
+               - aws_cloudwatch_log_group.chat_lambda
+     - 月額試算：
+          - 仮定：利用者100人 × 1日5回 × 20日
+          - 演習では入力トークン数：1、出力トークン数：55だったので
+          - 一人当たり1日にかかる入力トークンは、1 + ((1 + 55) + 1) + ((1 + 55) × 2 + 1) + ((1 + 55) × 3 + 1) + ((1 + 55) × 4 + 1)  = 565
+          - 一人当たり1日にかかる出力トークンは、55 × 5 = 275
+          - 1ヶ月あたりの入力トークンは、565 × 20 × 100 = 1130000
+          - 1ヶ月あたりの出力トークンは、275 × 20 × 100 = 550000
+          - us-east-1のAmazon Nova Liteは入力1Mあたり$0.06、出力1Mあたり$0.24なので、 1130000 ÷ 1000000 × 0.06 + 550000 ÷ 1000000 × 0.24 = $0.2
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
